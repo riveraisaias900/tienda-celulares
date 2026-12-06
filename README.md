@@ -1,19 +1,23 @@
-Para el Autónomo 1 se creó el esquema de cómo será el sistema de Gestión
-venta de celulares. Estos gestionaran una tienda de dispositivos móviles que
-en su stock tendrán 3 marcas elegibles: Apple, Samsung, Xiaomi 
-este sistema permitirá la consulta de los dispositivos y recomendaciones de compra 
-según el uso que el usuario le quiera destinar al teléfono.
+Avances del Autónomo 2
 
-Módulos disponibles
+Para el Autónomo 2 se desarrollaron las funcionalidades planteadas anteriormente, permitiendo que el usuario interactúe con el sistema mediante un menú en la consola.
 
--Catálogo: Permite la consulta de marcas disponibles.
+Estructuras de datos
 
--Recomendaciones: Sugerencias de dispositivos según el uso que se planea dar.
+Maps: Se utilizaron para almacenar los celulares del inventario, facilitando su búsqueda, registro y eliminación.
 
--Administración: Registra, modifica o elimina los productos en stock.
+Slices: Se utilizaron para almacenar los productos del carrito, debido a que la cantidad de productos puede variar.
 
--Ventas: Proceso final en la compra basada en "carrito" donde se suma el valor total y se confirma la compra.
+Structs: Se implementaron para representar los celulares, productos, carrito y tipos de recomendaciones.
 
-Como ejecutar?
-Para la ejecución del programa se debe usar go run. 
-y para comprobar la compilación: go build ./...
+Encapsulación
+
+Se establecieron atributos privados y se implementaron métodos getters y setters para consultar y modificar los datos de forma controlada, como el precio y el stock de los celulares.
+
+Interfaces y polimorfismo
+
+Se implementó la interfaz Recomendador, que permite generar diferentes recomendaciones según el uso que el usuario le quiera destinar al dispositivo: trabajo, estudio o entretenimiento.
+
+Manejo de errores
+
+Se agregaron validaciones para controlar situaciones como precios negativos, productos inexistentes, cantidades superiores al stock disponible y compras con el carrito vacío.
