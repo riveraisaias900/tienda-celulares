@@ -1,27 +1,26 @@
-
-**Sistema de Gestión de Venta de Celulares**
+<h1 align="center">Sistema de Gestión de Venta de Celulares</h1>
 
 El proyecto esta basado en un sistema de gestion de venta de celulares, dicho
 proyecto se ha ido desarrollando y actualizando a lo largo de los proyectos autonomos
 1 y 2, anteriormente el sistema funcionaba mediante una consola que le permitia al usuario realizar
 diferentes operaciones, de consulta, administración, y la venta de celulares. En esta última etapa del trabajo el sistema fue transformado en una aplicación de servicios Web que permite realizar solicitudes HTTP y dar respuestas en formato JSON
 
-*_Estructura del sistema_*
+**Estructura del sistema**
 
  Dividido en 4 paquetes principales se tiene:
   
-**Catalogo** Hace la gestión de inventario, las marcas, modelos y las caracteristicas del dispositivo
+**1.- Catalogo** Hace la gestión de inventario, las marcas, modelos y las caracteristicas del dispositivo
 
-**Administración** Permite hacer modificaciones, registrar o eliminar dispositivos
+**2.- Administración** Permite hacer modificaciones, registrar o eliminar dispositivos
 
-**Recomendaciones** Mediante opciones preestablecidas se da sugerencias sobre que dispositivo comprar segun el tipo de uso
+**3.- Recomendaciones** Mediante opciones preestablecidas se da sugerencias sobre que dispositivo comprar segun el tipo de uso
 
-**Ventas** Gestiona el carrito, hace el cálculo del total y confirma las compras 
+**4.- Ventas** Gestiona el carrito, hace el cálculo del total y confirma las compras 
 
 Mediante **main.go** los cuatros paquetes se integran y permite el acceso a las funcionalidades mediante servicios webs, a su vez hay archivos de pruebas que permiten corroborar el funcionamiento de los módulos, los servicios HTTP, y la concurrencia.
 
 
-**Servicios Web que se implemento*
+**Servicios Web que se implemento**
 
 | Método | Ruta | Funcionalidad |
 |---|---|---|
