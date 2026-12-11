@@ -1,23 +1,36 @@
-Avances del Autónomo 2
+**Sistema de Gestión de Venta de Celulares**
 
-Para el Autónomo 2 se desarrollaron las funcionalidades planteadas anteriormente, permitiendo que el usuario interactúe con el sistema mediante un menú en la consola.
+- El proyecto esta basado en un sistema de gestion de venta de celulares, dicho
+  proyecto se ha ido desarrollando y actualizando a lo largo de los proyectos autonomos
+  1 y 2, anteriormente el sistema funcionaba mediante una consola que le permitia al usuario realizar
+  diferentes operaciones, de consulta, administración, y la venta de celulares. En esta última etapa del trabajo el sistema fue transformado en una aplicación de servicios Web que permite realizar solicitudes HTTP y dar respuestas en formato JSON
 
-Estructuras de datos
+  **Estructura del sistema**
+  Dividido en 4 paquetes principales se tiene:
+  
+**Catalogo** Hace la gestión de inventario, las marcas, modelos y las caracteristicas del dispositivo
 
-Maps: Se utilizaron para almacenar los celulares del inventario, facilitando su búsqueda, registro y eliminación.
+**Administración** Permite hacer modificaciones, registrar o eliminar dispositivos
 
-Slices: Se utilizaron para almacenar los productos del carrito, debido a que la cantidad de productos puede variar.
+**Recomendaciones** Mediante opciones preestablecidas se da sugerencias sobre que dispositivo comprar segun el tipo de uso
 
-Structs: Se implementaron para representar los celulares, productos, carrito y tipos de recomendaciones.
+**Ventas** Gestiona el carrito, hace el cálculo del total y confirma las compras 
 
-Encapsulación
+- Mediante **main.go** los cuatros paquetes se integran y permite el acceso a las funcionalidades mediante servicios webs, a su vez hay archivos de pruebas que permiten corroborar el funcionamiento de los módulos, los servicios HTTP, y la concurrencia.
 
-Se establecieron atributos privados y se implementaron métodos getters y setters para consultar y modificar los datos de forma controlada, como el precio y el stock de los celulares.
 
-Interfaces y polimorfismo
+**Servicios Web que se implemento*
 
-Se implementó la interfaz Recomendador, que permite generar diferentes recomendaciones según el uso que el usuario le quiera destinar al dispositivo: trabajo, estudio o entretenimiento.
-
-Manejo de errores
-
-Se agregaron validaciones para controlar situaciones como precios negativos, productos inexistentes, cantidades superiores al stock disponible y compras con el carrito vacío.
+| Método | Ruta | Funcionalidad |
+|---|---|---|
+| GET | /marcas | Mostrar marcas disponibles |
+| GET | /celulares?marca=Apple | Consultar modelos por marca |
+| GET | /celulares/{modelo} | Consultar detalles |
+| GET | /recomendaciones?uso=estudio | Recomendar dispositivos |
+| POST | /celulares | Registrar un celular |
+| PUT | /celulares/{modelo} | Modificar un celular |
+| DELETE | /celulares/{modelo} | Eliminar un celular |
+| POST | /carrito | Agregar productos |
+| GET | /carrito | Consultar carrito y total |
+| POST | /compra | Confirmar una compra |
+| DELETE | /carrito | Vaciar el carrito |
