@@ -1,12 +1,12 @@
-```diff
-Sistema de Gestión de Venta de Celulares
-```
+
+*_Sistema de Gestión de Venta de Celulares_*
+
 El proyecto esta basado en un sistema de gestion de venta de celulares, dicho
 proyecto se ha ido desarrollando y actualizando a lo largo de los proyectos autonomos
 1 y 2, anteriormente el sistema funcionaba mediante una consola que le permitia al usuario realizar
 diferentes operaciones, de consulta, administración, y la venta de celulares. En esta última etapa del trabajo el sistema fue transformado en una aplicación de servicios Web que permite realizar solicitudes HTTP y dar respuestas en formato JSON
 
-**Estructura del sistema**
+*_Estructura del sistema_*
 
  Dividido en 4 paquetes principales se tiene:
   
