@@ -1,5 +1,5 @@
 
-*_Sistema de Gestión de Venta de Celulares_*
+**Sistema de Gestión de Venta de Celulares**
 
 El proyecto esta basado en un sistema de gestion de venta de celulares, dicho
 proyecto se ha ido desarrollando y actualizando a lo largo de los proyectos autonomos
