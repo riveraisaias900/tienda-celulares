@@ -100,16 +100,3 @@ Mediante **main.go** los cuatros paquetes se integran y permite el acceso a las 
 - go vet ./...
 
 - Para utilizar el detector de condiciones de carrera en Windows fue necesario habilitar CGO e instalar un compilador GCC compatible mediante MSYS2.
-
-  <h1 align="center"> Limitantes y posibles puntos de mejora  </h1>
-
-  - El sistema almacena la informacion en memoria, una vez que se reinicia el servidor todos estos cambios se pierden.
- 
-  - El carrito compartido y las recomendaciones están asociadas con modelos establecidos previamente.
- 
-  - Para el futuro se podria usar una interfaz grafica,base de datos, o un carrito independiente por usuario
- 
- <h1 align="center"> Conclusión </h1>
-
- - Como estudiante el desarrollo de este proyecto me permite unificar todos conocimientos que se adquiere de la asignatura en este trabajo, así también de la actualización del mismo pasado de ser un programa de consola a uno basado en servicios web. En el lado técnico al incorporar los mecanismos de concurrencia y las pruebas automatizadas permite comprobar como se comporta el sistema en situaciones diferentes, como operacion simultanea o errores.             
-
