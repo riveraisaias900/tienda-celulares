@@ -50,7 +50,7 @@ Mediante **main.go** los cuatros paquetes se integran y permite el acceso a las 
 
 - Se implementaron servicios web y pruebas automatizadas.
 
-<h1 align="center"> Justificación de las decisiones técnicas </h1>
+<h1 align="center"> ¿Que se implemento? y ¿Porque? </h1>
 
 - Se decidió mantener la división del sistema en cuatro paquetes para separar las responsabilidades de cada módulo, facilitar el mantenimiento del código y evitar concentrar todas las funcionalidades en un único archivo.
 
