@@ -1,46 +1,35 @@
 package administracion
 
 import (
-	"errors"
 	"tienda-celulares/catalogo"
 )
 
-func RegistrarCelular(marca string, modelo string, precio float64, stock int) error {
+// Administracion gestiona las operaciones administrativas
+// sobre el inventario de celulares.
+type Administracion struct {
+	inventario *catalogo.Inventario
+}
 
-	if marca == "" || modelo == "" {
-		return errors.New("Complete los datos del celular")
+// NewAdministracion recibe el inventario que utilizará el módulo.
+func NewAdministracion(inventario *catalogo.Inventario) *Administracion {
+	return &Administracion{
+		inventario: inventario,
 	}
+}
 
-	if precio <= 0 || stock < 0 {
-		return errors.New("Precio o stock incorrecto")
-	}
-
+// RegistrarCelular crea y registra un dispositivo en el inventario.
+func (a *Administracion) RegistrarCelular(marca string, modelo string, precio float64, stock int) error {
 	celular := catalogo.NewCelular(marca, modelo, precio, stock)
 
-	return catalogo.AgregarCelular(celular)
+	return a.inventario.AgregarCelular(celular)
 }
 
-func ModificarCelular(modelo string, precio float64, stock int) error {
-
-	celular, err := catalogo.BuscarCelular(modelo)
-
-	if err != nil {
-		return err
-	}
-
-	if precio <= 0 || stock < 0 {
-		return errors.New("Los datos ingresados son incorrectos")
-	}
-
-	err = celular.SetPrecio(precio)
-
-	if err != nil {
-		return err
-	}
-
-	return celular.SetStock(stock)
+// ModificarCelular actualiza el precio y stock de un dispositivo.
+func (a *Administracion) ModificarCelular(modelo string, precio float64, stock int) error {
+	return a.inventario.ModificarCelular(modelo, precio, stock)
 }
 
-func EliminarCelular(modelo string) error {
-	return catalogo.QuitarCelular(modelo)
+// EliminarCelular retira un dispositivo del inventario.
+func (a *Administracion) EliminarCelular(modelo string) error {
+	return a.inventario.QuitarCelular(modelo)
 }

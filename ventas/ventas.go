@@ -2,49 +2,84 @@ package ventas
 
 import (
 	"errors"
-	"fmt"
+	"sync"
 	"tienda-celulares/catalogo"
 )
 
+// Producto representa un dispositivo agregado al carrito.
 type Producto struct {
-	celular  *catalogo.Celular
+	modelo   string
 	cantidad int
 }
 
+// DetalleProducto representa la información de un producto en JSON.
+type DetalleProducto struct {
+	Marca    string  `json:"marca"`
+	Modelo   string  `json:"modelo"`
+	Cantidad int     `json:"cantidad"`
+	Precio   float64 `json:"precio"`
+	Subtotal float64 `json:"subtotal"`
+}
+
+// ResumenCarrito contiene los productos y el total de la compra.
+type ResumenCarrito struct {
+	Productos []DetalleProducto `json:"productos"`
+	Total     float64           `json:"total"`
+}
+
+// Carrito almacena los productos seleccionados por el usuario.
+// El mutex protege su contenido frente a solicitudes simultáneas.
 type Carrito struct {
-	productos []Producto
+	productos  []Producto
+	inventario *catalogo.Inventario
+	mu         sync.Mutex
 }
 
-func NewCarrito() *Carrito {
-	return &Carrito{}
+// NewCarrito crea un carrito asociado al inventario del sistema.
+func NewCarrito(inventario *catalogo.Inventario) *Carrito {
+	return &Carrito{
+		productos:  make([]Producto, 0),
+		inventario: inventario,
+	}
 }
 
+// AgregarAlCarrito incorpora un producto después de verificar el stock.
 func (c *Carrito) AgregarAlCarrito(modelo string, cantidad int) error {
 
-	celular, err := catalogo.BuscarCelular(modelo)
+	if cantidad <= 0 {
+		return errors.New("cantidad incorrecta")
+	}
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	celular, err := c.inventario.BuscarCelular(modelo)
 
 	if err != nil {
 		return err
 	}
 
-	if cantidad <= 0 {
-		return errors.New("Cantidad incorrecta")
-	}
+	// Si el modelo ya existe en el carrito, se acumula su cantidad.
+	for indice, producto := range c.productos {
 
-	totalCantidad := cantidad
+		if producto.modelo == modelo {
 
-	for _, producto := range c.productos {
-		if producto.celular == celular {
-			totalCantidad = totalCantidad + producto.cantidad
+			if cantidad > celular.Stock()-producto.cantidad {
+				return errors.New("no hay suficiente stock")
+			}
+
+			c.productos[indice].cantidad += cantidad
+
+			return nil
 		}
 	}
 
-	if totalCantidad > celular.GetStock() {
-		return errors.New("No hay suficiente stock")
+	if cantidad > celular.Stock() {
+		return errors.New("no hay suficiente stock")
 	}
 
 	producto := Producto{
-		celular:  celular,
+		modelo:   modelo,
 		cantidad: cantidad,
 	}
 
@@ -53,71 +88,103 @@ func (c *Carrito) AgregarAlCarrito(modelo string, cantidad int) error {
 	return nil
 }
 
-func (c *Carrito) MostrarCarrito() {
+// crearResumen construye los detalles y calcula el total de los productos.
+func crearResumen(productos []Producto, celulares map[string]catalogo.Celular) ResumenCarrito {
 
-	if len(c.productos) == 0 {
-		fmt.Println("El carrito esta vacio")
-		return
+	resumen := ResumenCarrito{
+		Productos: make([]DetalleProducto, 0),
+		Total:     0,
 	}
 
-	for _, producto := range c.productos {
-		fmt.Println("Modelo:", producto.celular.GetModelo())
-		fmt.Println("Cantidad:", producto.cantidad)
-		fmt.Printf("Precio: $%.2f\n", producto.celular.GetPrecio())
-		fmt.Println("----------------------")
+	for _, producto := range productos {
+
+		celular := celulares[producto.modelo]
+
+		subtotal := celular.Precio() * float64(producto.cantidad)
+
+		detalle := DetalleProducto{
+			Marca:    celular.Marca(),
+			Modelo:   celular.Modelo(),
+			Cantidad: producto.cantidad,
+			Precio:   celular.Precio(),
+			Subtotal: subtotal,
+		}
+
+		resumen.Productos = append(resumen.Productos, detalle)
+		resumen.Total += subtotal
 	}
+
+	return resumen
 }
 
-func (c *Carrito) CalcularTotal() float64 {
+// MostrarCarrito devuelve los productos y sus precios actuales.
+func (c *Carrito) MostrarCarrito() (ResumenCarrito, error) {
 
-	total := 0.0
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	modelos := make([]string, 0)
 
 	for _, producto := range c.productos {
-		total = total + producto.celular.GetPrecio()*float64(producto.cantidad)
+		modelos = append(modelos, producto.modelo)
 	}
 
-	return total
+	celulares, err := c.inventario.ConsultarCelulares(modelos)
+
+	if err != nil {
+		return ResumenCarrito{}, err
+	}
+
+	return crearResumen(c.productos, celulares), nil
 }
 
-func (c *Carrito) ConfirmarCompra() error {
+// CalcularTotal devuelve el importe total del carrito.
+func (c *Carrito) CalcularTotal() (float64, error) {
+
+	resumen, err := c.MostrarCarrito()
+
+	if err != nil {
+		return 0, err
+	}
+
+	return resumen.Total, nil
+}
+
+// ConfirmarCompra verifica y descuenta el stock de forma atómica.
+// El carrito solamente se vacía cuando la compra es exitosa.
+func (c *Carrito) ConfirmarCompra() (ResumenCarrito, error) {
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
 
 	if len(c.productos) == 0 {
-		return errors.New("El carrito esta vacio")
+		return ResumenCarrito{}, errors.New("el carrito está vacío")
 	}
+
+	cantidades := make(map[string]int)
 
 	for _, producto := range c.productos {
-
-		celular, err := catalogo.BuscarCelular(producto.celular.GetModelo())
-
-		if err != nil || celular != producto.celular {
-			return errors.New("Un producto ya no esta disponible")
-		}
-
-		cantidadTotal := 0
-
-		for _, p := range c.productos {
-			if p.celular == celular {
-				cantidadTotal = cantidadTotal + p.cantidad
-			}
-		}
-
-		if cantidadTotal > celular.GetStock() {
-			return errors.New("No hay suficiente stock")
-		}
+		cantidades[producto.modelo] = producto.cantidad
 	}
 
-	for _, producto := range c.productos {
+	celulares, err := c.inventario.DescontarStock(cantidades)
 
-		nuevoStock := producto.celular.GetStock() - producto.cantidad
-
-		err := producto.celular.SetStock(nuevoStock)
-
-		if err != nil {
-			return err
-		}
+	if err != nil {
+		return ResumenCarrito{}, err
 	}
 
-	c.productos = nil
+	resumen := crearResumen(c.productos, celulares)
 
-	return nil
+	c.productos = make([]Producto, 0)
+
+	return resumen, nil
+}
+
+// VaciarCarrito permite cancelar la selección de productos.
+func (c *Carrito) VaciarCarrito() {
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	c.productos = make([]Producto, 0)
 }
